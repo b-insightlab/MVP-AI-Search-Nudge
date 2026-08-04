@@ -1,0 +1,16 @@
+{
+  "name": "ai-search-nudge",
+  "version": "1.0.0",
+  "description": "Swiggy Instamart AI Search Trust Nudge MVP — Express backend proxy for Groq API",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "node-fetch": "^3.3.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

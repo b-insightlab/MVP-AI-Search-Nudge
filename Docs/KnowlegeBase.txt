@@ -1,0 +1,126 @@
+# Knowledge Base for Antigravity — AI-Native MVP Build Brief
+
+Paste this whole doc into Antigravity as context before asking it to build. It contains everything it needs to understand the problem, the user, and exactly what to build — so it doesn't have to guess.
+
+---
+
+## 1. Project Context
+
+I'm building an AI-native MVP for a product case study on Swiggy Instamart's Growth team. The company's strategic goal is to **increase the % of Monthly Active Customers who purchase from at least one new category every month** (e.g., a grocery buyer starting to buy pet supplies or personal care).
+
+I've already completed: an AI-powered review-analysis discovery engine (Play Store, App Store, Reddit, forums), 5–6 user interviews, and a defined root cause. This brief summarizes that research so you can build the MVP grounded in real findings, not assumptions.
+
+## 2. Target User
+
+**Segment: "Habitual Restocker"**
+- 23–25 years old, based in Tier-1/Tier-2 Indian cities, busy professional
+- Orders groceries/essentials on Instamart reactively — when something runs out, not on a planned schedule
+- Interacts with the app almost entirely through the search bar; rarely browses the homepage or category sections; doesn't use the in-app list/planning feature
+- Already loyal and frequent — orders weekly to near-daily — but purchases from a narrow, repeat set of categories (groceries, snacks, staples)
+
+## 3. Root Cause (validated by both AI analysis and interviews)
+
+The blocker to trying new categories is **NOT lack of awareness** — users know Instamart sells beyond groceries. The real blockers are:
+1. **Trust/quality uncertainty** for categories they haven't purchased before (top-cited reason across both review analysis and interviews)
+2. A belief that price/selection is better on competitor apps (Blinkit, Zepto, Amazon) for those categories
+3. No in-app signal exists at the moment of action to resolve either of these
+
+Evidence: several users described adding an unfamiliar-category item to cart, then removing it before checkout — citing "unsure about quality" or "not urgent." This shows real, near-conversion intent that today goes unresolved.
+
+**Existing user workaround:** they buy unfamiliar-category items on other apps "to be safe," or ask a friend/family member before trying something new on Instamart.
+
+## 4. Job to Be Done / Pain / Gain
+
+- **JTBD:** "Help me get my routine shopping done fast, without having to think about it or double-check anything."
+- **Pain:** Can't verify an unfamiliar category's quality without leaving the app or asking someone else — this hesitation kills the moment of intent.
+- **Gain:** Confidently adding something new without extra research, because a decision-quality signal was right there when they needed it.
+
+## 5. How Might We
+
+**"How might we help habitual restockers trust an unfamiliar category enough to try it, at the exact moment they're already ordering?"**
+
+## 6. The Solution to Build
+
+**An AI-generated trust nudge inside the search bar experience.**
+
+When the user searches a habitual, high-frequency grocery term, the system should:
+1. Identify one category the user hasn't purchased from before
+2. Generate a short, natural-language trust/social-proof line for it
+3. Present it as a single suggestion chip near the search results
+4. Let the user add it to cart in one tap
+
+**Why this form (in-app feature prototype, not an agent or workflow):** the root cause is a missing UI-level signal at a specific moment — not a multi-step autonomous task, so a functional interactive prototype is the right MVP form.
+
+**Why this scope (the thinnest testable version):** this MVP tests ONE hypothesis only — that a zero-cost trust signal, delivered at the right moment, increases willingness to try a new category. No discount, no gamification, no login, no real backend — those are explicitly out of scope so the build stays fast and the test stays clean.
+
+## 7. What to Build — Functional Spec
+
+A small, functional web prototype with exactly this interaction:
+
+1. A search input box where a user types a grocery item (e.g., "milk", "bread", "eggs")
+2. On search, call an LLM (Groq API) with the inputs described below
+3. Render the AI's response as a single suggestion chip with the trust line
+4. A one-tap "Add to cart" button on the chip (cart can be a simple in-memory counter/list — no real checkout, no payment, no login needed)
+
+## 8. AI Architecture — Inputs and Outputs
+
+**Inputs to the AI (per search):**
+| Input | Description | Example |
+|---|---|---|
+| `searched_term` | What the user just typed | `"milk"` |
+| `user_order_history` | Mock list of categories this user has bought before | `["Fruits & Vegetables", "Groceries & Staples", "Snacks & Beverages"]` |
+| `untried_categories` | Mock catalog of categories NOT yet purchased, each with an example item | `[{"category": "Bakery", "example_item": "Bread"}, {"category": "Personal Care", "example_item": "Shampoo"}, {"category": "Health & Pharma", "example_item": "Multivitamins"}]` |
+| `aggregate_stat_pool` | Mock co-purchase counts per category, to ground the trust line in a plausible number | `{"Bakery": 2340, "Personal Care": 1180, "Health & Pharma": 640}` |
+
+**Output (strict JSON):**
+```json
+{
+  "suggested_category": "Bakery",
+  "suggested_item": "Bread",
+  "trust_line": "2,340 people who buy milk also added this"
+}
+```
+
+**System prompt to use for the API call:**
+```
+You are a product recommendation engine for a grocery delivery app.
+
+You will be given:
+- searched_term: the item the user just searched for
+- user_order_history: categories this user has purchased before
+- untried_categories: categories this user has NOT purchased from, each with an example item
+- aggregate_stat_pool: a count per untried category representing how many similar users added that category alongside the searched term
+
+Your task:
+1. Pick exactly ONE category from untried_categories that is most plausibly relevant/complementary to the searched_term.
+2. Use the matching count from aggregate_stat_pool to write a short, natural-language trust line in this exact style: "<count> people who buy <searched_term> also added this"
+3. Return ONLY valid JSON in this exact shape, nothing else — no preamble, no markdown formatting, no explanation:
+
+{
+  "suggested_category": "<category name>",
+  "suggested_item": "<example item>",
+  "trust_line": "<generated trust line>"
+}
+```
+
+## 9. Edge Cases to Handle
+
+- If the AI response isn't valid JSON, fail gracefully — skip rendering the chip rather than crashing
+- If the searched term doesn't map well to any known grocery item, either still attempt a suggestion, or restrict the demo to a few reliable terms (e.g., milk, bread, eggs, rice) for a stable live demo
+
+## 10. Success Criteria for This Prototype
+
+A user can type a habitual grocery term, see an AI-generated suggestion with a trust line appear (genuinely generated per search, not hardcoded), and tap to add it to a mock cart — end to end, live.
+
+## 11. Deployment
+
+Once built, host it on Vercel or Netlify so it's reachable via a public link — this is required to count as "deployed to production" for the case study.
+
+## 12. What NOT to Build (explicitly out of scope)
+
+- No discount/pricing logic
+- No gamification, badges, or loyalty layer
+- No real user accounts/login
+- No real payment or checkout flow
+- No real inventory/catalog integration — mock data is sufficient
+- No homepage or category-page redesign — this is a search-bar-only interaction

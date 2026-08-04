@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Swiggy Instamart — AI Search Trust Nudge MVP</title>
+  <meta name="description" content="AI-native search trust nudge prototype for Swiggy Instamart Growth team case study.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- TOP CONTEXT BAR -->
+  <header class="top-context-bar">
+    <div class="top-bar-container">
+      
+      <!-- ETA & Address Row -->
+      <div class="eta-address-group">
+        <div class="eta-pill" id="locationPicker">
+          <span class="bolt-icon">⚡</span>
+          <span class="eta-time">9 MINS</span>
+          <span class="chevron-down">⌄</span>
+        </div>
+        <div class="address-line">
+          <span class="addr-label">Home</span> — Indiranagar, 5th Block, Bengaluru
+        </div>
+      </div>
+
+      <!-- Actions Right -->
+      <div class="top-bar-actions">
+        <button id="debugToggleBtn" class="top-btn" title="Session Debug Cockpit">
+          <span class="btn-icon">🐞</span>
+          <span class="btn-text">Debug</span>
+        </button>
+
+        <div class="user-avatar" title="User Profile">
+          <span>👤</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Segmented Navigation Tabs -->
+    <nav class="segmented-tabs">
+      <div class="tabs-container">
+        <button class="seg-tab">Food</button>
+        <button class="seg-tab active">
+          <span class="instamart-logo-text">INSTAMART</span>
+        </button>
+        <button class="seg-tab">Dineout</button>
+        <button class="seg-tab">Scenes</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN APP WRAPPER -->
+  <main class="main-app">
+
+    <!-- SEARCH BAR SECTION -->
+    <section class="search-bar-section">
+      <div class="search-bar-pill">
+        <button id="backChevron" class="search-back-btn" aria-label="Go Back">‹</button>
+        
+        <input 
+          type="text" 
+          id="searchInput" 
+          class="search-input-field" 
+          placeholder="Search 'milk', 'bread', 'eggs', 'rice'..."
+          autocomplete="off"
+          aria-label="Search Instamart items"
+        >
+
+        <div class="search-right-actions">
+          <button id="clearSearchBtn" class="search-action-icon hidden" aria-label="Clear search input">✕</button>
+          <button id="micBtn" class="search-action-icon" aria-label="Voice Search">🎙️</button>
+        </div>
+      </div>
+
+      <!-- Quick Demo Query Pills -->
+      <div class="quick-terms-row">
+        <span class="quick-title">Try searching:</span>
+        <div class="term-chips">
+          <button class="term-chip" data-term="milk">🥛 milk</button>
+          <button class="term-chip" data-term="bread">🍞 bread</button>
+          <button class="term-chip" data-term="eggs">🥚 eggs</button>
+          <button class="term-chip" data-term="rice">🍚 rice</button>
+        </div>
+      </div>
+
+      <!-- CORE AI SEARCH TRUST NUDGE CONTAINER (POSITIONED DIRECTLY BELOW SEARCH BAR) -->
+      <div id="nudgeContainer" class="nudge-summary-section hidden" aria-live="polite">
+        
+        <!-- Shimmer Loading State -->
+        <div id="nudgeSkeleton" class="nudge-skeleton-card hidden">
+          <div class="shimmer-sweep"></div>
+          <div class="skeleton-label">✨ AI Engine evaluating untried categories...</div>
+        </div>
+
+        <!-- Live Core AI Trust Nudge Card -->
+        <div id="nudgeCard" class="rag-summary-card hidden">
+          <div class="rag-card-header">
+            <div class="rag-title-group">
+              <span class="sparkle-badge">✨ AI TRUST NUDGE</span>
+              <span id="nudgeCategoryBadge" class="cat-pill-badge">Category</span>
+            </div>
+            <span class="rag-confidence">Verified Social Proof</span>
+          </div>
+
+          <div class="rag-card-body">
+            <div class="rag-item-detail">
+              <span id="nudgeItemIcon" class="item-emoji">🍞</span>
+              <div class="rag-text-content">
+                <h3 id="nudgeTrustLine" class="rag-trust-headline">2,340 people who buy milk also added this</h3>
+                <p id="nudgeItemName" class="rag-item-sub">Fresh Whole Wheat Sandwich Bread</p>
+              </div>
+            </div>
+
+            <!-- Color-Blind Safe Add Button -->
+            <button id="nudgeAddBtn" class="rag-add-btn" aria-label="Add AI recommendation to cart">
+              <span id="nudgeBtnIcon" class="btn-icon">➕</span>
+              <span id="nudgeBtnText" class="btn-label">Add to Cart</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- RELEVANT PRODUCT RESULTS GRID SECTION -->
+    <section class="products-section">
+      <div class="results-header-row">
+        <h2 id="resultsHeading" class="section-title">All Items</h2>
+        <span id="resultsCount" class="results-count">9 Items</span>
+      </div>
+
+      <div id="productsGrid" class="products-grid">
+        <!-- Dynamically Rendered Product Cards -->
+      </div>
+    </section>
+
+    <!-- PROMO BANNER BLOCK -->
+    <section class="promo-banner-section">
+      <div class="promo-banner-card">
+        <div class="promo-content">
+          <span class="promo-callout">Starts at ₹39</span>
+          <h2 class="promo-headline">Superfast Fresh Grocery Delivery</h2>
+          <div class="promo-bullets">
+            <span class="bullet-item"><span class="check-icon">✓</span> 10-Minute Instant Delivery</span>
+            <span class="bullet-item"><span class="check-icon">✓</span> 100% Quality & Freshness Guarantee</span>
+            <span class="bullet-item"><span class="check-icon">✓</span> Direct Farm Sourced Staples</span>
+          </div>
+        </div>
+        <div class="promo-badge-graphic">
+          <span class="graphic-emoji">🚚⚡</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORY CHIP RAIL -->
+    <section class="chip-rail-section">
+      <div id="categoryChipRail" class="chip-rail-scroll">
+        <!-- Dynamically Rendered Category Chips -->
+      </div>
+    </section>
+
+    <!-- FILTER / SORT PILL ROW -->
+    <section class="filter-row-section">
+      <div id="filterPillsRow" class="filter-pills-scroll">
+        <!-- Dynamically Rendered Filter Pills -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM TAB BAR -->
+  <nav class="bottom-tab-bar">
+    <div class="tab-bar-container">
+      <button class="nav-tab">
+        <span class="tab-icon">🏠</span>
+        <span class="tab-label">Swiggy</span>
+      </button>
+
+      <button class="nav-tab active">
+        <span class="tab-indicator"></span>
+        <span class="tab-icon">🛒</span>
+        <span class="tab-label">Instamart</span>
+      </button>
+
+      <button class="nav-tab">
+        <span class="tab-icon">🔄</span>
+        <span class="tab-label">Reorder</span>
+      </button>
+
+      <button id="cartTabBtn" class="nav-tab cart-tab">
+        <span class="tab-icon">🛍️</span>
+        <span class="tab-label">Cart</span>
+        <span id="cartBadge" class="tab-badge">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- CART DRAWER MODAL -->
+  <div id="cartModal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="cart-drawer">
+      <div class="drawer-header">
+        <h3>Shopping Cart</h3>
+        <button id="closeCartBtn" class="close-btn">✕</button>
+      </div>
+
+      <!-- Attribution Banner -->
+      <div class="attribution-summary-banner">
+        <div class="attr-tag ai">
+          <span class="tag-icon">🤖</span>
+          <span id="attrAiCount">AI Nudge Adds: 0</span>
+        </div>
+        <div class="attr-tag search">
+          <span class="tag-icon">🔍</span>
+          <span id="attrSearchCount">Direct Search Adds: 0</span>
+        </div>
+      </div>
+
+      <div id="cartItemsList" class="cart-items-body">
+        <!-- Dynamically Rendered -->
+      </div>
+
+      <div class="drawer-footer">
+        <div class="total-row">
+          <span>Total Amount</span>
+          <strong id="cartTotalPrice">₹0</strong>
+        </div>
+        <button id="clearCartBtn" class="clear-cart-btn">Clear Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SESSION DEBUG COCKPIT DRAWER -->
+  <aside id="debugDrawer" class="debug-drawer hidden">
+    <div class="debug-header">
+      <h4>🐞 Session Debug Cockpit</h4>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button id="resetSessionBtn" class="clear-cart-btn" style="font-size:11px; padding:4px 8px;" title="Reset session frequency caps">🔄 Reset Session</button>
+        <button id="closeDebugBtn" class="close-btn">✕</button>
+      </div>
+    </div>
+    
+    <div class="debug-metrics">
+      <div class="metric-card">
+        <span id="dbgShownCount" class="metric-value">0</span>
+        <span class="metric-label">Shown Categories</span>
+      </div>
+      <div class="metric-card">
+        <span id="dbgConvertedCount" class="metric-value">0</span>
+        <span class="metric-label">Converted</span>
+      </div>
+      <div class="metric-card">
+        <span id="dbgFreqCap" class="metric-value">0/5</span>
+        <span class="metric-label">Frequency Cap</span>
+      </div>
+    </div>
+
+    <div class="debug-block">
+      <h5>Active Persona Category Status:</h5>
+      <div id="dbgCategoriesList" class="dbg-text">None</div>
+    </div>
+
+    <div class="debug-block">
+      <h5>Live Event Feed:</h5>
+      <div id="dbgConsoleLog" class="dbg-log-box"></div>
+    </div>
+  </aside>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
